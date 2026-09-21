@@ -2,7 +2,7 @@
 // @name         Oracle APEX Top Level Navigation
 // @run-at       document-start
 // @namespace    https://github.com/lufcmattylad
-// @version      26.1.4
+// @version      26.1.5
 // @description  Relocates the left-side black navigation menu in the APEX 26.1 builder to a horizontal bar across the top of the page.
 // @author       Matt Mulvaney - @Matt_Mulvaney
 // @match        *://*/ords/*
@@ -128,5 +128,41 @@
         .b-Header-logo {
             padding-block: .25rem !important;
         }
+
+        /* Page Designer's own notification region (see the Auto-dismiss
+           Success Messages userscript) is absolutely positioned against
+           #wwvFlowForm's top edge with a fixed 3rem offset - correct for the
+           original left-sidebar header, which ate no vertical space of its
+           own. Now that the header is stacked above the content as its own
+           row, that 3rem alone no longer clears it; add the header's actual
+           rendered height (kept in sync below, since it isn't a fixed value)
+           on top of its own offset. */
+        body:has(.b-Header) .a-AlertMessages--page {
+            margin-block-start: calc(3rem + var(--tln-header-height, 0px)) !important;
+        }
     `);
+
+    /* --tln-header-height can't be hardcoded: theme, zoom, wrapped nav items
+       and environment/classification banners above the header can all change
+       its rendered height. Keep it live via ResizeObserver instead. */
+    function trackHeaderHeight() {
+        const header = document.querySelector('.b-Header');
+        if (!header) return false;
+
+        const setHeight = () => {
+            document.documentElement.style.setProperty('--tln-header-height', `${header.getBoundingClientRect().height}px`);
+        };
+        new ResizeObserver(setHeight).observe(header);
+        setHeight();
+        return true;
+    }
+
+    /* .b-Header doesn't exist yet at document-start - wait for it the same
+       way the Centered Layout userscript waits for #wwvFlowForm. */
+    if (!trackHeaderHeight()) {
+        const observer = new MutationObserver(() => {
+            if (trackHeaderHeight()) observer.disconnect();
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
 })();

@@ -2,7 +2,7 @@
 // @name         Oracle APEX Centered Layout
 // @run-at       document-start
 // @namespace    https://github.com/lufcmattylad
-// @version      26.1.3
+// @version      26.1.4
 // @description  Constrains APEX Builder pages (App Builder, Page Designer, SQL Workshop, etc.) to a centered, fixed max-width column, cutting down on side-to-side mouse travel on wide monitors.
 // @author       Matt Mulvaney - @Matt_Mulvaney
 // @match        *://*/ords/*
@@ -112,11 +112,20 @@
        also use position: fixed, but for legitimate JS-computed layout math
        with their own specific widths - not a full-bleed breakout. Only treat
        an element as a breakout candidate the first time we see it fixed, and
-       only if it's actually spanning close to the full viewport already;
-       narrower, intentionally-positioned panels are left alone forever. */
-    function isFullBleedCandidate(el) {
+       only if it actually extends past #wwvFlowForm's own (centered) box on
+       either side; splitter panes are deliberately sized/positioned to stay
+       inside that box, so they're left alone forever.
+
+       This can't be a simple "spans ~90%+ of the viewport" check: templates
+       like the Edit Screen header (.a-EditScreen-header.is-fixed) inset
+       themselves from a left rail and a right-side offset, so their fixed
+       width comes in comfortably under that threshold while still poking out
+       past the centered form on both sides - which is the actual symptom. */
+    function isFullBleedCandidate(el, form) {
         const rect = el.getBoundingClientRect();
-        return rect.left <= 20 && rect.width >= window.innerWidth * 0.9;
+        const formRect = form.getBoundingClientRect();
+        const TOLERANCE = 2; // px slack for sub-pixel rounding
+        return rect.left < formRect.left - TOLERANCE || rect.right > formRect.right + TOLERANCE;
     }
 
     function syncFixedElement(el, form) {
@@ -124,7 +133,7 @@
 
         if (el.dataset.centeredLayoutManaged === undefined) {
             if (!isFixed) return;
-            el.dataset.centeredLayoutManaged = isFullBleedCandidate(el) ? 'true' : 'false';
+            el.dataset.centeredLayoutManaged = isFullBleedCandidate(el, form) ? 'true' : 'false';
         }
         if (el.dataset.centeredLayoutManaged === 'false') return;
 

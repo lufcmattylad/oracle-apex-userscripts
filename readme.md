@@ -36,7 +36,7 @@ This repository contains the following userscripts for Oracle APEX:
 | [Object Browser in Page Designer](scripts/oracle-apex-obj-browser-in-pd/readme.md) | 26.1.1 | Adds an "Object Browser" tab to the right of the Layout tab in the APEX 26.1 Page Designer, so you can browse schema objects without leaving the page you are editing. Requires APEX 26.1+. |
 | [Shared Components Menu](scripts/oracle-apex-shared-components-menu/readme.md) | 26.1.2 | Converts the Shared Components toolbar button into a drop-down menu with headings and submenus (or a flat list, configurable) linking to every Shared Components section, available from anywhere in the builder. Requires APEX 26.1+. |
 | [Pets](scripts/oracle-apex-pets/readme.md) | 26.1.2 | Adds roaming vscode-pets animals to the top navigation bar: 21 pet types, click-to-swipe, and a Throw Ball chase game, configured from an Account menu submenu. Requires the Top Level Navigation userscript and APEX 26.1+. |
-| [Layout View Colors](scripts/oracle-apex-layout-view-colors/readme.md) | 26.1.1 | Ports APEX 24.2's Page Designer Layout view drag-and-drop colors onto APEX 26.1, replacing 26.1's single flat amber wash with 24.2's four distinct colors for valid drop targets, the drop placeholder, and the hovered slot. Requires APEX 26.1+. |
+| [Layout View Colors](scripts/oracle-apex-layout-view-colors/readme.md) | 26.2.1 | Ports APEX 24.2's Page Designer Layout view drag-and-drop colors onto APEX 26.1, replacing 26.1's single flat amber wash with 24.2's four distinct colors for valid drop targets, the drop placeholder, and the hovered slot. Requires APEX 26.1+. |
 | [Centered Layout](scripts/oracle-apex-centered-layout/readme.md) | 26.1.4 | Keeps APEX Builder in a centered workspace up to `1600px` wide, with Theme 42's `texture-10.png` filling the space on either side. |
 | [Auto-dismiss Success Messages](scripts/oracle-apex-auto-dismiss-success-messages/readme.md) | 26.1.4 | Automatically dismisses Oracle APEX Builder success messages, including Page Designer's own notification region which ignores `apex.message.setDismissPreferences()`. |
 | [Custom Accent Color](scripts/oracle-apex-custom-accent-color/readme.md) | 26.1.6 | Replaces the APEX 26.1 builder's teal accent color (buttons, checkboxes, focus rings, tree-view selection, etc.) with a custom color of your choice. Requires APEX 26.1+. |
@@ -85,8 +85,13 @@ This repository contains the following userscripts for Oracle APEX:
 ![Preview](scripts\oracle-apex-layout-view-colors\img\preview.gif)
 
 ### Centered Layout
-
 ![Preview](scripts/oracle-apex-centered-layout/img/preview.gif)
+
+### Auto-dismiss Success Messages
+![Preview](scripts/oracle-apex-auto-dismiss-success-messages/img/preview.gif)
+
+### Custom Accent Color
+![Preview](scripts/oracle-apex-custom-accent-color/img/preview.png)
 
 ---
 
@@ -148,6 +153,14 @@ This repository contains the following userscripts for Oracle APEX:
 
 - **Location:** [`scripts/oracle-apex-centered-layout/readme.md`](scripts/oracle-apex-centered-layout/readme.md)
 - **Description:** Keeps App Builder, Page Designer, SQL Workshop and other APEX Builder pages in a centered workspace on wide monitors. Full-width sticky bars stay aligned with the workspace, while Theme 42's `texture-10.png` fills the side margins. Modal dialogs, runtime applications and the full-width sign-in layout are not squeezed into the centered column.
+
+### 15. Auto-dismiss Success Messages
+- **Location:** [`scripts/oracle-apex-auto-dismiss-success-messages/readme.md`](scripts/oracle-apex-auto-dismiss-success-messages/readme.md)
+- **Description:** Automatically dismisses Oracle APEX Builder success messages after a configurable delay.
+
+### 16. Custom Accent Color
+- **Location:** [`scripts/oracle-apex-custom-accent-color/readme.md`](scripts/oracle-apex-custom-accent-color/readme.md)
+- **Description:** Replaces the APEX 26.1 builder's teal accent color (buttons, checkboxes, focus rings, tree-view selection, etc.) with a custom color of your choice - defaults to APEX 24.2 colors. Requires APEX 26.1+.
 
 ---
 

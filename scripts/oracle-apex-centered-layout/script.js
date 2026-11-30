@@ -2,13 +2,14 @@
 // @name         Oracle APEX Centered Layout
 // @run-at       document-start
 // @namespace    https://github.com/lufcmattylad
-// @version      26.1.4
+// @version      26.1.7
 // @description  Constrains APEX Builder pages (App Builder, Page Designer, SQL Workshop, etc.) to a centered, fixed max-width column, cutting down on side-to-side mouse travel on wide monitors.
 // @author       Matt Mulvaney - @Matt_Mulvaney
 // @match        *://*/ords/*
 // @match        *://*/pls/*
 // @tag          orclapex
 // @grant        GM_addStyle
+// @grant        unsafeWindow
 // @downloadURL  https://raw.githubusercontent.com/lufcmattylad/oracle-apex-userscripts/refs/heads/main/scripts/oracle-apex-centered-layout/script.js
 // ==/UserScript==
 
@@ -38,11 +39,62 @@
     const BUILDER_APP_ID_MIN = 3000;
     const BUILDER_APP_ID_MAX = 8999;
 
+    /* Specific Builder pages to leave full-width, keyed by app ID */
+    const EXCLUDED_PAGES = {
+        4000: [19, 36, 413, 514, 516, 527, 939, 959]
+    };
+
+    /* The page's own window - the userscript sandbox (@grant) hides the
+       page's globals like `apex` from the plain `window`. */
+    const pageWindow = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+
+    /* Handles kept so the layout can be torn down again if apex.env later
+       reveals this is an excluded page. */
+    let styleElement = null;
+    let fixedObserver = null;
+    let resizeHandler = null;
+    let watchedForm = null;
+
+    /* apex.env (APP_ID / APP_PAGE_ID) isn't populated at document-start, so
+       the layout is applied up-front (no full-width flash on normal pages)
+       and removed here once apex.env confirms an excluded page. */
+    function isExcludedPage() {
+        const env = pageWindow.apex && pageWindow.apex.env;
+        if (!env) return false;
+        const pages = EXCLUDED_PAGES[parseInt(env.APP_ID, 10)];
+        return !!pages && pages.includes(parseInt(env.APP_PAGE_ID, 10));
+    }
+
+    function removeCenteredLayout() {
+        if (styleElement) styleElement.remove();
+        if (fixedObserver) fixedObserver.disconnect();
+        if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+        if (watchedForm) {
+            watchedForm.querySelectorAll('[data-centered-layout-managed]').forEach((el) => {
+                ['left', 'right', 'width', 'transform'].forEach((prop) => releaseIfSet(el, prop));
+                delete el.dataset.centeredLayoutManaged;
+            });
+        }
+    }
+
+    function checkExclusionWhenApexReady() {
+        const check = () => {
+            if (isExcludedPage()) removeCenteredLayout();
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', check, { once: true });
+        } else {
+            check();
+        }
+        /* Safety net in case apex.env is filled in by a late script */
+        window.addEventListener('load', check, { once: true });
+    }
+
     function applyCenteredLayout() {
         /* Injected at document-start so the page never flashes full-width
            before centering. #wwvFlowForm is the form that wraps every APEX
            page across all APEX versions and themes. */
-        GM_addStyle(`
+        styleElement = GM_addStyle(`
             #wwvFlowForm {
                 max-width: ${MAX_WIDTH};
                 margin-inline: auto !important;
@@ -72,6 +124,7 @@
             }
         `);
         whenFormReady(watchFixedDescendants);
+        checkExclusionWhenApexReady();
     }
 
     /* #wwvFlowForm doesn't exist yet at document-start either - wait for it
@@ -164,9 +217,14 @@
     }
 
     function watchFixedDescendants(form) {
-        new MutationObserver((mutations) => {
+        /* Excluded page already detected before the form existed */
+        if (isExcludedPage()) return;
+
+        watchedForm = form;
+        fixedObserver = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => syncFixedElement(mutation.target, form));
-        }).observe(form, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
+        });
+        fixedObserver.observe(form, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
 
         /* Catch anything that's already fixed by the time this attaches */
         resyncAllFixed(form);
@@ -174,7 +232,8 @@
         /* Resizing the window changes #wwvFlowForm's centered left/width but
            doesn't touch any already-fixed element's style/class attributes,
            so the MutationObserver above stays silent - re-measure on resize */
-        window.addEventListener('resize', () => resyncAllFixed(form));
+        resizeHandler = () => resyncAllFixed(form);
+        window.addEventListener('resize', resizeHandler);
     }
 
     /* Returns true once a verdict has been reached (matched or not), false
